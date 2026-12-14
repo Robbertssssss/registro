@@ -1,6 +1,6 @@
 {
-  "name": "Registro",
-  "short_name": "Registro",
+  "name": "Appunti",
+  "short_name": "Appunti",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

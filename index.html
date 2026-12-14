@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>&#8203;</title>
+<title>Voti</title>
 <meta name="theme-color" content="#0b1120">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Registro">
+<meta name="apple-mobile-web-app-title" content="Appunti">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -670,7 +670,7 @@ function countTo(target){const el0=$("mediaGen"),from=shownMedia,t0=performance.
 // tab
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
   document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));
-  ["voti","agenda","lezioni","presenze","appunti"].forEach(n=>$("p-"+n).hidden=(n!==t.dataset.tab));document.body.classList.toggle("in-appunti",t.dataset.tab==="appunti");window.scrollTo(0,0);
+  ["voti","agenda","lezioni","presenze","appunti"].forEach(n=>$("p-"+n).hidden=(n!==t.dataset.tab));document.body.classList.toggle("in-appunti",t.dataset.tab==="appunti");setWinTitle();window.scrollTo(0,0);
   if(t.dataset.tab!=="appunti")flush();
 }));
 ["vData","aData","lData"].forEach(i=>$(i).value=today());
@@ -881,7 +881,10 @@ function newNote(m){
   if(!t.titolo)$("nTitle").focus();else{body.focus();placeCaretEnd();}
 }
 function placeCaretEnd(){const f=body.querySelector("ul li, ol li, td, p");const r=document.createRange();r.selectNodeContents(f||body);r.collapse(!!f);const s=getSelection();s.removeAllRanges();s.addRange(r);}
-function showEditor(on){$("nbHome").hidden=on;$("nbEdit").hidden=!on;closePop();document.body.classList.toggle("focus",on);if(on)window.scrollTo(0,0);else $("p-appunti").scrollIntoView({block:"start"});}
+const TAB_TITLES={voti:"Voti",agenda:"Agenda",lezioni:"Lezioni",presenze:"Assenze",appunti:"Appunti"};
+function setWinTitle(){const t=document.querySelector(".tab[aria-selected=true]")?.dataset.tab||"voti";
+  document.title=document.body.classList.contains("focus")?($("nTitle").value.trim()||"Documento senza titolo"):TAB_TITLES[t];}
+function showEditor(on){$("nbHome").hidden=on;$("nbEdit").hidden=!on;closePop();document.body.classList.toggle("focus",on);if(on)window.scrollTo(0,0);else $("p-appunti").scrollIntoView({block:"start"});setWinTitle();}
 function openNote(id){
   flush();state.noteId=id;dirty=false;$("saveState").textContent="Tutte le modifiche sono salvate";$("confirmDel").hidden=true;$("delAsk").hidden=true;
   const n=state.appunti.find(x=>x.id===id);if(!n)return;
@@ -994,7 +997,7 @@ $("nMat").addEventListener("change",()=>{paintSubj($("nMat").value);changed();re
 // salvataggio
 let dirty=false,timer=null,metaT=null;
 function changed(){dirty=true;$("saveState").textContent="Salvataggio in corso…";clearTimeout(timer);timer=setTimeout(flush,900);clearTimeout(metaT);metaT=setTimeout(refreshMeta,400);}
-body.addEventListener("input",changed);$("nTitle").addEventListener("input",changed);
+body.addEventListener("input",changed);$("nTitle").addEventListener("input",()=>{changed();setWinTitle();});
 body.addEventListener("paste",e=>{e.preventDefault();const cd=e.clipboardData||window.clipboardData,h=cd.getData("text/html");
   if(h)document.execCommand("insertHTML",false,clean(h));else document.execCommand("insertText",false,cd.getData("text/plain"));});
 function flush(){
