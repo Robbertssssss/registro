@@ -313,7 +313,8 @@ details.adder[open] summary{margin-bottom:12px}
 .page.quiz .risp{filter:blur(7px);cursor:pointer;user-select:none;transition:filter .2s}
 .page.quiz .risp.vis{filter:none}
 .page.quiz .risp:not(.vis)::after{content:"tocca per vedere la risposta";display:block;filter:none}
-.quiz-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#fce8e6;color:#a50e0e;font-weight:700;font-size:13.5px}
+.quizmode .doc-tools{display:none!important}
+.quiz-bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;margin-top:10px!important;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#fce8e6;color:#a50e0e;font-weight:700;font-size:13.5px}
 .quiz-bar button{font:inherit;border:1px solid #d93025;background:#fff;color:#a50e0e;border-radius:999px;padding:5px 12px;cursor:pointer}
 #quizBtn.on{background:#fce8e6;color:#c5221f}
 @media (max-width:620px){.canvas{padding:10px 0;border-radius:12px}.page{padding:28px 20px 60px;min-height:70vh}.page h1{font-size:26px}}
@@ -542,9 +543,10 @@ body.focus #p-appunti{scroll-margin-top:0}
         <button class="tb" data-cmd="clear" title="Cancella formattazione" aria-label="Cancella formattazione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 5h12M12 5l-3 14M4 20l16-16"/></svg></button>
       </div>
 
+      <div class="quiz-bar" id="quizBar" hidden><span id="quizInfo">Modalità interrogazione</span><span style="display:flex;gap:6px"><button type="button" id="quizAll">Mostra tutte</button><button type="button" id="quizEnd">Torna a scrivere</button></span></div>
       <div class="doc-body" id="docBody">
         <nav class="outline" id="outline" aria-label="Struttura del documento"></nav>
-        <div class="canvas"><div class="quiz-bar" id="quizBar" hidden><span id="quizInfo">Modalità interrogazione</span><span style="display:flex;gap:6px"><button type="button" id="quizAll">Mostra tutte</button><button type="button" id="quizEnd">Torna a scrivere</button></span></div><div class="page bianca" id="nBody" contenteditable="true" data-ph="Inizia a scrivere…" spellcheck="true"></div></div>
+        <div class="canvas"><div class="page bianca" id="nBody" contenteditable="true" data-ph="Inizia a scrivere…" spellcheck="true"></div></div>
       </div>
 
       <div class="doc-foot">
@@ -919,7 +921,7 @@ function refreshMeta(){
 }
 $("olBtn").addEventListener("click",()=>{const d=$("docBody");if(innerWidth<=860)d.classList.toggle("ol-open");else d.classList.toggle("no-ol");});
 function quizCount(){const r=[...body.querySelectorAll(".risp")],v=r.filter(x=>x.classList.contains("vis")).length;$("quizInfo").textContent=r.length?`Modalità interrogazione · ${v} di ${r.length} risposte viste`:"Non ci sono domande: inseriscile da Inserisci → Possibile domanda del prof";}
-function setQuiz(on){if(on)flush();body.classList.toggle("quiz",on);body.contentEditable=on?"false":"true";$("quizBar").hidden=!on;$("quizBtn").classList.toggle("on",on);
+function setQuiz(on){if(on)flush();body.classList.toggle("quiz",on);body.contentEditable=on?"false":"true";$("quizBar").hidden=!on;$("nbEdit").classList.toggle("quizmode",on);$("quizBtn").classList.toggle("on",on);
   if(!on)body.querySelectorAll(".risp.vis").forEach(x=>x.classList.remove("vis"));else quizCount();}
 $("quizBtn").addEventListener("click",()=>setQuiz(!body.classList.contains("quiz")));
 $("quizEnd").addEventListener("click",()=>setQuiz(false));
