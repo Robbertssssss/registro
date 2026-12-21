@@ -308,6 +308,14 @@ details.adder[open] summary{margin-bottom:12px}
 .page .box[data-k="warn"]{background:#fef7e0;border-color:#f9ab00}.page .box[data-k="warn"]::before{content:"Attenzione";color:#b06000}
 .page .box[data-k="es"]{background:#e6f4ea;border-color:#1e8e3e}.page .box[data-k="es"]::before{content:"Esempio";color:#1e8e3e}
 .page .box[data-k="sum"]{background:#f1f3f4;border-color:#5f6368}.page .box[data-k="sum"]::before{content:"Riassunto";color:#3c4043}
+.page .box[data-k="dom"]{background:#fce8e6;border-color:#d93025}.page .box[data-k="dom"]::before{content:"Possibile domanda del prof";color:#c5221f}
+.page .risp{margin-top:6px;padding:6px 10px;border-radius:6px;background:rgba(255,255,255,.65);border-left:2px dashed #d93025}
+.page.quiz .risp{filter:blur(7px);cursor:pointer;user-select:none;transition:filter .2s}
+.page.quiz .risp.vis{filter:none}
+.page.quiz .risp:not(.vis)::after{content:"tocca per vedere la risposta";display:block;filter:none}
+.quiz-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#fce8e6;color:#a50e0e;font-weight:700;font-size:13.5px}
+.quiz-bar button{font:inherit;border:1px solid #d93025;background:#fff;color:#a50e0e;border-radius:999px;padding:5px 12px;cursor:pointer}
+#quizBtn.on{background:#fce8e6;color:#c5221f}
 @media (max-width:620px){.canvas{padding:10px 0;border-radius:12px}.page{padding:28px 20px 60px;min-height:70vh}.page h1{font-size:26px}}
 
 /* negli appunti la testata con media e statistiche non si vede */
@@ -492,6 +500,7 @@ body.focus #p-appunti{scroll-margin-top:0}
           <div class="doc-sub"><select id="nMat" aria-label="Materia"></select><span>·</span><span class="save-state" id="saveState"></span></div>
         </div>
         <div class="doc-acts">
+          <button class="ibtn" id="quizBtn" type="button" title="Interrogami: nasconde le risposte" aria-label="Interrogami"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg></button>
           <button class="ibtn" id="olBtn" type="button" title="Struttura del documento" aria-label="Mostra o nascondi la struttura"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M8 12h12M12 18h8"/></svg></button>
           <button class="ibtn" id="printBtn" type="button" title="Stampa o salva in PDF" aria-label="Stampa o salva in PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg></button>
           <button class="ibtn" id="delNote" type="button" title="Elimina documento" aria-label="Elimina documento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
@@ -535,7 +544,7 @@ body.focus #p-appunti{scroll-margin-top:0}
 
       <div class="doc-body" id="docBody">
         <nav class="outline" id="outline" aria-label="Struttura del documento"></nav>
-        <div class="canvas"><div class="page bianca" id="nBody" contenteditable="true" data-ph="Inizia a scrivere…" spellcheck="true"></div></div>
+        <div class="canvas"><div class="quiz-bar" id="quizBar" hidden><span id="quizInfo">Modalità interrogazione</span><span style="display:flex;gap:6px"><button type="button" id="quizAll">Mostra tutte</button><button type="button" id="quizEnd">Torna a scrivere</button></span></div><div class="page bianca" id="nBody" contenteditable="true" data-ph="Inizia a scrivere…" spellcheck="true"></div></div>
       </div>
 
       <div class="doc-foot">
@@ -808,7 +817,7 @@ function renderPresenze(){
 
 // ---------- appunti: documenti ----------
 const ALLOWED={B:1,STRONG:1,I:1,EM:1,U:1,S:1,STRIKE:1,H1:1,H2:1,H3:1,UL:1,OL:1,LI:1,BR:1,DIV:1,P:1,SPAN:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TD:1,TH:1,HR:1,A:1,BLOCKQUOTE:1};
-const KEEP_CLASS=["hand","check","box","meta"],FONTS=["Manrope","Instrument Serif","Caveat","Courier New"];
+const KEEP_CLASS=["hand","check","box","meta","risp"],FONTS=["Manrope","Instrument Serif","Caveat","Courier New"];
 function clean(html){
   const doc=new DOMParser().parseFromString("<div>"+(html||"")+"</div>","text/html"),root=doc.body.firstChild;
   (function walk(n){[...n.childNodes].forEach(c=>{
@@ -821,7 +830,7 @@ function clean(html){
     for(const p in keep)if(keep[p])c.style.setProperty(p,keep[p]);
     if(cls.length)c.className=cls.join(" ");
     if(done&&c.tagName==="LI")c.setAttribute("data-done","");
-    if(k&&/^(def|formula|warn|es|sum)$/.test(k))c.setAttribute("data-k",k);
+    if(k&&/^(def|formula|warn|es|sum|dom)$/.test(k))c.setAttribute("data-k",k);
     if(c.tagName==="A"&&href&&/^https?:\/\//i.test(href)){c.setAttribute("href",href);c.setAttribute("target","_blank");c.setAttribute("rel","noopener");}
     if(cs&&/^\d$/.test(cs))c.setAttribute("colspan",cs);
     walk(c);});})(root);
@@ -839,7 +848,12 @@ const TPL=[
  {k:"lezione",n:"Appunti di lezione",d:"Con l'ultima lezione",mini:'<div class="mini"><i class="h"></i><i class="s"></i><i></i><i></i><i class="h"></i><i></i><i class="c"></i><i></i></div>',
   make:m=>{const l=lastLesson(m),d=l?l.data:today(),arg=l?l.argomento:"";return{titolo:(arg.split(/[.:·]/)[0]||"Lezione di "+m).slice(0,70),
    testo:`<h1>${escH((arg.split(/[.:·]/)[0]||"Lezione").slice(0,90))}</h1><div class="meta">${escH(m)} · ${escH(dLong(d))}</div>`+(arg?`<div class="box" data-k="sum">${escH(arg)}</div>`:"")+
-   `<h2>Punti chiave</h2><ul><li><br></li></ul><h2>Spiegazione</h2><p><br></p><div class="box" data-k="def"><b>Termine</b>: <br></div><h2>Dubbi da chiedere al prof</h2><ul class="check"><li><br></li></ul>`};}},
+   `<h2>Punti chiave</h2><ul><li><br></li></ul><h2>Spiegazione</h2><p><br></p><div class="box" data-k="def"><b>Termine</b>: <br></div><h2>Possibili domande del prof</h2><div class="box" data-k="dom"><b>Domanda</b>: <br><div class="risp">Risposta: <br></div></div><h2>Dubbi da chiedere al prof</h2><ul class="check"><li><br></li></ul>`};}},
+ {k:"domande",n:"Domande del prof",d:"Preparati all'interrogazione",mini:'<div class="mini"><i class="h"></i><i class="c" style="background:#fce8e6"></i><i class="c" style="background:#fce8e6"></i><i></i></div>',
+  make:m=>{const t=nextTest(m);return {titolo:"Domande del prof · "+m,testo:`<h1>Possibili domande · ${escH(m)}</h1>`+
+   (t?`<div class="box" data-k="warn">${escH(t.tipo)} del ${escH(dLabel(t.data))}: ${escH(t.testo||"")}</div>`:"")+
+   `<div class="box" data-k="sum">Scrivi le domande che il prof potrebbe farti e la risposta sotto. Poi premi <b>Interrogami</b> in alto: le risposte si nascondono e provi a rispondere a voce.</div>`+
+   `<h2>Domande quasi sicure</h2>${'<div class="box" data-k="dom"><b>Domanda</b>: <br><div class="risp">Risposta: <br></div></div>'.repeat(3)}<h2>Domande di collegamento</h2><div class="box" data-k="dom"><b>Domanda</b>: <br><div class="risp">Risposta: <br></div></div><h2>Domande difficili</h2><div class="box" data-k="dom"><b>Domanda</b>: <br><div class="risp">Risposta: <br></div></div><h2>Cosa non so ancora</h2><ul class="check"><li><br></li></ul>`};}},
  {k:"cornell",n:"Metodo Cornell",d:"Domande · appunti · sintesi",mini:'<div class="mini"><i class="h"></i><div class="tb2"><i></i><i></i></div><i class="c"></i><i></i></div>',
   make:m=>({titolo:"Cornell · "+m,testo:`<h1>Argomento</h1><div class="meta">${escH(m)} · ${escH(dLong(today()))}</div><table><thead><tr><th style="width:32%">Parole chiave e domande</th><th>Appunti</th></tr></thead><tbody><tr><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td></tr></tbody></table><div class="box" data-k="sum">Scrivi qui il riassunto in 3-4 righe.</div>`})},
  {k:"verifica",n:"Ripasso per la verifica",d:"Lista argomenti da spuntare",mini:'<div class="mini"><i class="h"></i><i class="s"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="h"></i><i></i></div>',
@@ -884,9 +898,9 @@ function placeCaretEnd(){const f=body.querySelector("ul li, ol li, td, p");const
 const TAB_TITLES={voti:"Voti",agenda:"Agenda",lezioni:"Lezioni",presenze:"Assenze",appunti:"Appunti"};
 function setWinTitle(){const t=document.querySelector(".tab[aria-selected=true]")?.dataset.tab||"voti";
   document.title=document.body.classList.contains("focus")?($("nTitle").value.trim()||"Documento senza titolo"):TAB_TITLES[t];}
-function showEditor(on){$("nbHome").hidden=on;$("nbEdit").hidden=!on;closePop();document.body.classList.toggle("focus",on);if(on)window.scrollTo(0,0);else $("p-appunti").scrollIntoView({block:"start"});setWinTitle();}
+function showEditor(on){if(!on&&typeof setQuiz==="function"&&$("nBody").classList.contains("quiz"))setQuiz(false);$("nbHome").hidden=on;$("nbEdit").hidden=!on;closePop();document.body.classList.toggle("focus",on);if(on)window.scrollTo(0,0);else $("p-appunti").scrollIntoView({block:"start"});setWinTitle();}
 function openNote(id){
-  flush();state.noteId=id;dirty=false;$("saveState").textContent="Tutte le modifiche sono salvate";$("confirmDel").hidden=true;$("delAsk").hidden=true;
+  if(body.classList.contains("quiz"))setQuiz(false);flush();state.noteId=id;dirty=false;$("saveState").textContent="Tutte le modifiche sono salvate";$("confirmDel").hidden=true;$("delAsk").hidden=true;
   const n=state.appunti.find(x=>x.id===id);if(!n)return;
   $("nTitle").value=n.titolo||"";body.innerHTML=toHtml(n.testo);setPaper(n.carta==="righe"||n.carta==="quadretti"?n.carta:"bianca");
   renderNotes();$("nMat").value=n.materia||"";paintSubj(n.materia);showEditor(true);refreshMeta();
@@ -904,6 +918,13 @@ function refreshMeta(){
     el("div",{class:"ol-info"},words+" parole",el("br"),"Materia: "+($("nMat").value||"—")));
 }
 $("olBtn").addEventListener("click",()=>{const d=$("docBody");if(innerWidth<=860)d.classList.toggle("ol-open");else d.classList.toggle("no-ol");});
+function quizCount(){const r=[...body.querySelectorAll(".risp")],v=r.filter(x=>x.classList.contains("vis")).length;$("quizInfo").textContent=r.length?`Modalità interrogazione · ${v} di ${r.length} risposte viste`:"Non ci sono domande: inseriscile da Inserisci → Possibile domanda del prof";}
+function setQuiz(on){if(on)flush();body.classList.toggle("quiz",on);body.contentEditable=on?"false":"true";$("quizBar").hidden=!on;$("quizBtn").classList.toggle("on",on);
+  if(!on)body.querySelectorAll(".risp.vis").forEach(x=>x.classList.remove("vis"));else quizCount();}
+$("quizBtn").addEventListener("click",()=>setQuiz(!body.classList.contains("quiz")));
+$("quizEnd").addEventListener("click",()=>setQuiz(false));
+$("quizAll").addEventListener("click",()=>{body.querySelectorAll(".risp").forEach(x=>x.classList.add("vis"));quizCount();});
+$("nBody").addEventListener("click",e=>{if(!$("nBody").classList.contains("quiz"))return;const r=e.target.closest(".risp");if(r){r.classList.toggle("vis");quizCount();}});
 $("printBtn").addEventListener("click",()=>{flush();window.print();});
 
 // barra strumenti
@@ -974,6 +995,7 @@ function openPop(kind,btn){
       mi("📘","Riquadro definizione",()=>insertHTML('<div class="box" data-k="def"><b>Termine</b>: <br></div><p><br></p>')),
       mi("∑","Riquadro formula",()=>insertHTML('<div class="box" data-k="formula"><br></div><p><br></p>')),
       mi("⚠","Riquadro attenzione",()=>insertHTML('<div class="box" data-k="warn"><br></div><p><br></p>')),
+      mi("❓","Possibile domanda del prof",()=>insertHTML('<div class="box" data-k="dom"><b>Domanda</b>: <br><div class="risp">Risposta: <br></div></div><p><br></p>'),"domanda + risposta"),
       mi("✓","Riquadro esempio",()=>insertHTML('<div class="box" data-k="es"><br></div><p><br></p>')),
       mi("―","Linea orizzontale",()=>insertHTML("<hr><p><br></p>")),
       mi("✍","Scrittura a mano",()=>{if(!wrapSel({}))return;const s=getSelection();const sp=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement).closest("span");if(sp){sp.className="hand";changed();}},"sul testo selezionato"),
