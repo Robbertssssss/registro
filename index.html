@@ -72,7 +72,7 @@ button{font-family:inherit}
 .stat{position:relative;background:color-mix(in srgb,var(--paper) 70%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:18px;padding:12px 14px 12px 14px;min-width:0}
 .stat .ic{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--ic) 18%,transparent);color:var(--ic)}
 .stat .ic svg{width:15px;height:15px}
-.stat .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.stat .k{padding-right:30px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .stat .v{font-family:var(--display);font-size:24px;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
 .stat .s{font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
 @media (max-width:620px){.hero-body{grid-template-columns:1fr;justify-items:center}.stats{width:100%}.hero h1{font-size:38px}}
@@ -113,7 +113,24 @@ button{font-family:inherit}
 .chip{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--sc) 16%,transparent);color:var(--ink)}
 .chip.bad{background:var(--bad-soft);color:var(--bad)}
 .bar{height:4px;border-radius:4px;background:var(--grid);margin-top:10px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:4px;background:var(--sc)}
+.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 55%,transparent),var(--sc))}
+.bar{position:relative}
+.bar::after{content:"";position:absolute;left:60%;top:0;bottom:0;width:2px;background:var(--paper);opacity:.9}
+.prev{font-size:11.5px;color:var(--muted);margin-top:7px;letter-spacing:.01em}
+.subj.ghost{opacity:.78}
+.subj.ghost .subj-row{cursor:default}
+.ghost-v{color:var(--muted)!important;opacity:.6}
+.per-start{grid-column:1/-1;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--paper)),var(--paper) 60%)}
+.per-start p{margin:6px 0 0;color:var(--muted);max-width:60ch;line-height:1.55}
+/* selettore periodo */
+.per-sw{position:relative;z-index:1;display:inline-grid;grid-template-columns:repeat(3,auto);gap:4px;margin-top:16px;padding:4px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--raise) 80%,transparent);backdrop-filter:blur(8px);max-width:100%}
+.per{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 14px;border-radius:12px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s;min-width:0}
+.per:hover{color:var(--ink)}
+.per:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.per-n{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.per-v{font-family:var(--display);font-size:22px;line-height:1.05;color:var(--ink);white-space:nowrap}
+.per.on{background:var(--paper);color:var(--accent-2);box-shadow:0 6px 18px -10px rgba(0,0,0,.45),inset 0 0 0 1px color-mix(in srgb,var(--accent-2) 35%,transparent)}
+@media (max-width:420px){.per-sw{display:grid;width:100%}.per{padding:7px 10px}.per-v{font-size:19px}}
 .avg{font-family:var(--display);font-size:36px;line-height:1;text-align:right}
 .good{color:var(--good)} .mid{color:var(--mid)} .badc{color:var(--bad)}
 .detail{position:relative;z-index:1;padding:0 18px 14px 72px}
@@ -378,6 +395,7 @@ body.focus #p-appunti{scroll-margin-top:0}
       </div>
       <div class="today"><div class="hi" id="hi"></div><div class="dt" id="today"></div></div>
     </div>
+    <div class="per-sw" id="perSw" role="tablist" aria-label="Periodo"></div>
     <div class="hero-body">
       <div class="gauge" aria-label="Media generale">
         <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -386,7 +404,7 @@ body.focus #p-appunti{scroll-margin-top:0}
           <g id="ticks"></g>
           <circle id="gArc" cx="60" cy="60" r="52" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 400"/>
         </svg>
-        <div class="center"><div class="val num" id="mediaGen">–</div><div class="lab">Media</div></div>
+        <div class="center"><div class="val num" id="mediaGen">–</div><div class="lab" id="gLab">Media</div></div>
       </div>
       <div class="stats">
         <div class="stat" style="--ic:var(--good)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><div class="k">Materia top</div><div class="v" id="sBest">–</div><div class="s num" id="sBestS"></div></div>
@@ -651,7 +669,10 @@ const sc=m=>SC[m]||EXTRA[[...String(m||"")].reduce((a,c)=>a+c.charCodeAt(0),0)%E
 const PENS=[["Nero","#1d2433"],["Blu","#2848c0"],["Rosso","#c8323a"],["Verde","#1f7d4c"],["Viola","#6b3fb3"]];
 const HLS=[["Giallo","#fff08a"],["Verde","#c4f2bd"],["Rosa","#ffcde3"],["Azzurro","#cbe6ff"]];
 const $=id=>document.getElementById(id);
-const state={voti:[],agenda:[],lezioni:[],appunti:[],assenze:[],note:[],open:new Set(),noteId:null,nbFilter:"",lezFilter:""};
+const P2="2027-01-01",P2_START="2027-01-07";
+const PER_NAMES={"1":"1° periodo","2":"2° periodo",anno:"Anno"};
+const perOf=d=>d>=P2?"2":"1";
+const state={per:(()=>{try{const p=localStorage.getItem("reg_per");if(p&&PER_NAMES[p])return p;}catch(e){}return new Date().toISOString().slice(0,10)>=P2?"2":"1";})(),voti:[],agenda:[],lezioni:[],appunti:[],assenze:[],note:[],open:new Set(),noteId:null,nbFilter:"",lezFilter:""};
 const COLS=["voti","agenda","lezioni","appunti","assenze","note"];
 const lezItems=()=>state.lezioni.flatMap(m=>(m.items||[]).map((it,i)=>({...it,mese:m.id,idx:i})));
 let db=null;
@@ -687,35 +708,58 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
 ["vData","aData","lData"].forEach(i=>$(i).value=today());
 
 function allSubjects(){const s=new Set(BASE);[...state.voti,...state.agenda,...lezItems(),...state.appunti].forEach(x=>x.materia&&s.add(x.materia));return[...s];}
-function subjAvgs(){const by={};state.voti.forEach(v=>(by[v.materia]=by[v.materia]||[]).push(v));
+function votiP(p){p=p||state.per;return p==="anno"?state.voti:state.voti.filter(v=>perOf(v.data)===p);}
+function genAvg(p){const a=subjAvgs(p);return a.length?a.reduce((s,x)=>s+x.avg,0)/a.length:null;}
+function setPer(p){state.per=p;try{localStorage.setItem("reg_per",p);}catch(e){}renderVoti();renderTrend();}
+function renderPer(){
+  $("perSw").replaceChildren(...["1","2","anno"].map(p=>{const g=genAvg(p),on=p===state.per;
+    return el("button",{type:"button",role:"tab",class:"per"+(on?" on":""),"aria-selected":on,onclick:()=>setPer(p)},
+      el("span",{class:"per-n"},PER_NAMES[p]),
+      el("span",{class:"per-v num"},g==null?(p==="2"&&today()<P2_START?"dal 7 gen":"—"):fmt(g)));}));
+  $("gLab").textContent=state.per==="anno"?"Media annuale":"Media · "+PER_NAMES[state.per];
+}
+function subjAvgs(p){const by={};votiP(p).forEach(v=>(by[v.materia]=by[v.materia]||[]).push(v));
   return Object.keys(by).map(m=>{const g=by[m].sort((a,b)=>a.data<b.data?1:-1);return{m,g,avg:g.reduce((s,x)=>s+x.voto,0)/g.length};}).sort((a,b)=>a.m.localeCompare(b.m));}
 
 // ---------- testata ----------
 function renderHero(subs){
   const arc=$("gArc"),C=2*Math.PI*52;
-  if(!subs.length){$("mediaGen").textContent="–";arc.setAttribute("stroke-dasharray","0 400");["sBest","sLow","sNext"].forEach(i=>$(i).textContent="–");return;}
+  if(!subs.length){$("mediaGen").textContent="–";shownMedia=0;arc.setAttribute("stroke-dasharray","0 400");["sBest","sLow"].forEach(i=>$(i).textContent="–");$("sBestS").textContent="nessun voto";$("sLowS").textContent="nessun voto";}
+  else{
   const gen=subs.reduce((s,x)=>s+x.avg,0)/subs.length;
   if(Math.abs(gen-shownMedia)>1e-9)countTo(gen);
   arc.setAttribute("stroke-dasharray",(C*gen/10).toFixed(1)+" "+C.toFixed(1));
   const best=subs.slice().sort((a,b)=>b.avg-a.avg)[0];
   $("sBest").textContent=best.m;$("sBestS").textContent="media "+fmt(best.avg);
   const low=subs.filter(s=>s.avg<6).sort((a,b)=>a.avg-b.avg);
-  $("sLow").textContent=low.length?low[0].m:"Nessuna";$("sLowS").textContent=low.length?("media "+fmt(low[0].avg)+(low.length>1?" · +"+(low.length-1)+" altre":"")):"tutte sopra il 6";
+  $("sLow").textContent=low.length?low[0].m:"Nessuna";$("sLowS").textContent=low.length?("media "+fmt(low[0].avg)+(low.length>1?" · +"+(low.length-1)+" altre":"")):"tutte sopra il 6";}
   const t=today(),next=state.agenda.filter(a=>!a.fatto&&a.data>=t&&a.tipo!=="Compito").sort((a,b)=>a.data<b.data?-1:1)[0];
   $("sNext").textContent=next?next.materia:"Nessuna";$("sNextS").textContent=next?(next.data===t?"oggi":dLong(next.data))+" · "+next.tipo.toLowerCase():"in agenda";
 }
 
 // ---------- voti ----------
 function renderVoti(){
-  const subs=subjAvgs();renderHero(subs);
+  let subs=subjAvgs();renderHero(subs);renderPer();
+  const prev=state.per==="2"?Object.fromEntries(subjAvgs("1").map(x=>[x.m,x.avg])):null;
+  if(prev){const have=new Set(subs.map(x=>x.m));Object.keys(prev).forEach(m=>{if(!have.has(m))subs.push({m,g:[],avg:null});});subs.sort((a,b)=>a.m.localeCompare(b.m));}
   if(!subs.length){$("subjects").replaceChildren(el("div",{class:"card empty"},"Nessun voto ancora. Aggiungine uno qui sotto."));return;}
-  $("subjects").replaceChildren(...subs.map(s=>{
+  const banner=(state.per==="2"&&!votiP("2").length)?[el("div",{class:"card per-start"},
+    el("div",{class:"kick"},"Secondo periodo"),
+    el("h3",{class:"sec"},today()<P2_START?"Si riparte giovedì 7 gennaio":"Si riparte da zero"),
+    el("p",null,"Qui la media ricomincia da capo. Sotto ogni materia vedi la media del primo periodo: è il numero da superare."))]:[];
+  $("subjects").replaceChildren(...banner,...subs.map(s=>{
+    if(s.avg==null){const c=sc(s.m);return el("div",{class:"subj ghost",sc:c},el("div",{class:"subj-row"},
+      el("span",{class:"mono"},abbr(s.m)),
+      el("div",{style:"min-width:0"},el("div",{class:"subj-name"},s.m),el("div",{class:"prev"},"1° periodo "+fmt(prev[s.m])+" · ancora nessun voto"),
+        el("div",{class:"bar"},el("i",{style:"width:0"}))),
+      el("div",null,el("div",{class:"avg num ghost-v"},"—"))));}
     const open=state.open.has(s.m),c=sc(s.m);
     const row=el("button",{class:"subj-row","aria-expanded":open,onclick:()=>{open?state.open.delete(s.m):state.open.add(s.m);renderVoti();}},
       el("span",{class:"mono"},abbr(s.m)),
       el("div",{style:"min-width:0"},el("div",{class:"subj-name"},s.m),
         el("div",{class:"chips"},s.g.slice().reverse().map(v=>el("span",{class:"chip"+(v.voto<6?" bad":"")},v.label))),
-        el("div",{class:"bar"},el("i",{style:"width:"+(s.avg*10)+"%"}))),
+        el("div",{class:"bar"},el("i",{style:"width:"+(s.avg*10)+"%"})),
+        prev&&prev[s.m]!=null?el("div",{class:"prev"},"1° periodo "+fmt(prev[s.m])+(s.avg>prev[s.m]+0.005?" · in salita":s.avg<prev[s.m]-0.005?" · in calo":"")):null),
       el("div",null,el("div",{class:"avg num "+cls(s.avg)},fmt(s.avg)),spark(s.g.slice().reverse().map(v=>v.voto),c)));
     const box=el("div",{class:"subj",sc:c},row);
     if(open)box.append(el("div",{class:"detail fade"},s.g.map(v=>el("div",{class:"g-line num"},
@@ -732,12 +776,12 @@ function spark(vals,color){
   const d=document.createElementNS(NS,"circle");d.setAttribute("cx",X(vals.length-1));d.setAttribute("cy",Y(vals.at(-1)));d.setAttribute("r","2.6");d.setAttribute("fill",color);
   svg.append(p,d);return svg;}
 function trendPoints(sub){
-  const vs=state.voti.filter(v=>!sub||v.materia===sub).slice().sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);
+  const vs=votiP().filter(v=>!sub||v.materia===sub).slice().sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);
   return[...new Set(vs.map(v=>v.data))].map(d=>{const by={};vs.filter(v=>v.data<=d).forEach(v=>(by[v.materia]=by[v.materia]||[]).push(v.voto));
     const means=Object.values(by).map(a=>a.reduce((s,x)=>s+x,0)/a.length);return{d,v:means.reduce((s,x)=>s+x,0)/means.length,news:vs.filter(v=>v.data===d)};});
 }
 function renderTrend(){
-  const sel=$("trendSel"),cur=sel.value,subs=[...new Set(state.voti.map(v=>v.materia))].sort();
+  const sel=$("trendSel"),cur=sel.value,subs=[...new Set(votiP().map(v=>v.materia))].sort();
   sel.replaceChildren(el("option",{value:""},"Media generale"),...subs.map(m=>el("option",{value:m},m)));sel.value=subs.includes(cur)?cur:"";
   const pts=trendPoints(sel.value),wrap=$("chartWrap"),color=sel.value?sc(sel.value):"var(--accent)";
   if(pts.length<2){wrap.replaceChildren(el("div",{class:"empty"},pts.length?"La curva compare dal secondo voto.":"La curva compare con almeno due voti."));$("trendNote").textContent="";return;}
