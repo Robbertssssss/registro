@@ -72,7 +72,8 @@ button{font-family:inherit}
 .stat{position:relative;background:color-mix(in srgb,var(--paper) 70%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:18px;padding:12px 14px 12px 14px;min-width:0}
 .stat .ic{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--ic) 18%,transparent);color:var(--ic)}
 .stat .ic svg{width:15px;height:15px}
-.stat .k{padding-right:30px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+@media (min-width:421px){.stat .ic{position:static;width:26px;height:26px;margin-bottom:8px}.stat .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.stat .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .stat .v{font-family:var(--display);font-size:24px;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
 .stat .s{font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
 @media (max-width:620px){.hero-body{grid-template-columns:1fr;justify-items:center}.stats{width:100%}.hero h1{font-size:38px}}
@@ -724,8 +725,8 @@ function subjAvgs(p){const by={};votiP(p).forEach(v=>(by[v.materia]=by[v.materia
 // ---------- testata ----------
 function renderHero(subs){
   const arc=$("gArc"),C=2*Math.PI*52;
-  if(!subs.length){$("mediaGen").textContent="–";shownMedia=0;arc.setAttribute("stroke-dasharray","0 400");["sBest","sLow"].forEach(i=>$(i).textContent="–");$("sBestS").textContent="nessun voto";$("sLowS").textContent="nessun voto";}
-  else{
+  if(!subs.length){$("mediaGen").textContent="–";shownMedia=0;arc.style.opacity="0";arc.setAttribute("stroke-dasharray","0 400");["sBest","sLow"].forEach(i=>$(i).textContent="–");$("sBestS").textContent="nessun voto";$("sLowS").textContent="nessun voto";}
+  else{arc.style.opacity="1";
   const gen=subs.reduce((s,x)=>s+x.avg,0)/subs.length;
   if(Math.abs(gen-shownMedia)>1e-9)countTo(gen);
   arc.setAttribute("stroke-dasharray",(C*gen/10).toFixed(1)+" "+C.toFixed(1));
@@ -784,7 +785,7 @@ function renderTrend(){
   const sel=$("trendSel"),cur=sel.value,subs=[...new Set(votiP().map(v=>v.materia))].sort();
   sel.replaceChildren(el("option",{value:""},"Media generale"),...subs.map(m=>el("option",{value:m},m)));sel.value=subs.includes(cur)?cur:"";
   const pts=trendPoints(sel.value),wrap=$("chartWrap"),color=sel.value?sc(sel.value):"var(--accent)";
-  if(pts.length<2){wrap.replaceChildren(el("div",{class:"empty"},pts.length?"La curva compare dal secondo voto.":"La curva compare con almeno due voti."));$("trendNote").textContent="";return;}
+  if(pts.length<2){wrap.replaceChildren(el("div",{class:"empty"},state.per==="2"?"La curva del secondo periodo compare dal secondo voto.":pts.length?"La curva compare dal secondo voto.":"La curva compare con almeno due voti."));$("trendNote").textContent="";return;}
   const narrow=wrap.clientWidth&&wrap.clientWidth<520,W=narrow?380:640,H=narrow?220:230,L=30,R=14,T=14,B=28,NS="http://www.w3.org/2000/svg";
   const t=d=>pd(d).getTime(),t0=t(pts[0].d),t1=t(pts.at(-1).d);
   const ymin=Math.max(0,Math.floor(Math.min(5,...pts.map(p=>p.v))-.5)),ymax=10;
