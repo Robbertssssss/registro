@@ -200,7 +200,7 @@ details.adder[open] summary{margin-bottom:12px}
 /* home documenti */
 .dh-sec{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .dh-sec h3{font:400 24px var(--display);margin:0}
-.tpl-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:12px}
+.tpl-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:12px}
 @media (max-width:700px){.tpl-row{display:flex;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.tpl-row::-webkit-scrollbar{display:none}.tpl{flex:0 0 112px}}
 .tpl{display:flex;flex-direction:column;gap:8px;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;text-align:left;font:inherit}
 .tpl .thumb{aspect-ratio:3/4;max-width:100%;border-radius:10px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden;transition:border-color .15s,transform .15s}
@@ -457,6 +457,8 @@ body.focus .appbar{display:none!important}
 .dh-sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .linkbtn{border:1px solid var(--line);background:var(--raise);color:var(--muted);font:600 12px var(--body);padding:5px 10px;border-radius:8px;cursor:pointer}
 .linkbtn:hover{color:var(--ink)}
+.gauge .lab{font-size:9.5px;letter-spacing:.06em}
+.dh-sec h3{font:600 19px var(--display);letter-spacing:-.015em}
 @media (prefers-reduced-motion: reduce){.mtab,.tab,.subj{transition:none}}
 </style>
 </head>
@@ -817,7 +819,7 @@ function renderPer(){
     return el("button",{type:"button",role:"tab",class:"per"+(on?" on":""),"aria-selected":on,onclick:()=>setPer(p)},
       el("span",{class:"per-n"},PER_NAMES[p]),
       el("span",{class:"per-v num"},g==null?(p==="2"&&today()<P2_START?"dal 7 gen":"—"):fmt(g)));}));
-  $("gLab").textContent=state.per==="anno"?"Media annuale":"Media · "+PER_NAMES[state.per];
+  $("gLab").textContent=state.per==="anno"?"Anno":PER_NAMES[state.per];
 }
 function subjAvgs(p){const by={};votiP(p).forEach(v=>(by[v.materia]=by[v.materia]||[]).push(v));
   return Object.keys(by).map(m=>{const g=by[m].sort((a,b)=>a.data<b.data?1:-1);return{m,g,avg:g.reduce((s,x)=>s+x.voto,0)/g.length};}).sort((a,b)=>a.m.localeCompare(b.m));}
