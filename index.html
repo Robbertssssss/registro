@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;700&display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}
@@ -374,6 +374,90 @@ body.focus #p-appunti{scroll-margin-top:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .fade{animation:fade .35s ease both}
 @keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ===================== Tema v2 =====================
+   Due sezioni (Registro / Appunti). Look tecnico ma leggero: superfici piatte con bordo sottile,
+   griglia di fondo appena visibile, Sora per titoli e numeri, JetBrains Mono per etichette e dati. */
+:root{--display:"Sora","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --bg:#0a0f1a;--paper:#0f1624;--raise:#151e30;--line:#1e293d;--grid:#1a2438;--ink:#e8eef9;--muted:#8a97ad;
+  --accent:#7ea2ff;--accent-2:#5fd4c4;--on-accent:#06101f;--glow-a:rgba(96,130,255,.20);--glow-b:rgba(95,212,196,.10);--glow-c:rgba(96,130,255,.08);--r:18px}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f3f5f9;--paper:#ffffff;--raise:#f6f8fb;--line:#e2e7ef;--grid:#e9edf4;--ink:#111827;--muted:#5b667a;
+  --accent:#2c54d6;--accent-2:#0f8577;--on-accent:#ffffff;--glow-a:rgba(44,84,214,.10);--glow-b:rgba(15,133,119,.07);--glow-c:rgba(44,84,214,.05)}}
+:root[data-theme="light"]{
+  --bg:#f3f5f9;--paper:#ffffff;--raise:#f6f8fb;--line:#e2e7ef;--grid:#e9edf4;--ink:#111827;--muted:#5b667a;
+  --accent:#2c54d6;--accent-2:#0f8577;--on-accent:#ffffff;--glow-a:rgba(44,84,214,.10);--glow-b:rgba(15,133,119,.07);--glow-c:rgba(44,84,214,.05)}
+:root[data-theme="dark"]{
+  --bg:#0a0f1a;--paper:#0f1624;--raise:#151e30;--line:#1e293d;--grid:#1a2438;--ink:#e8eef9;--muted:#8a97ad;
+  --accent:#7ea2ff;--accent-2:#5fd4c4;--on-accent:#06101f;--glow-a:rgba(96,130,255,.20);--glow-b:rgba(95,212,196,.10);--glow-c:rgba(96,130,255,.08)}
+/* gli appunti restano un foglio di carta con i loro caratteri */
+.page{--display:"Instrument Serif",Georgia,serif}
+
+body::before{opacity:1;background:
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/32px 32px;
+  -webkit-mask-image:radial-gradient(120vmax 70vmax at 50% -10%,#000 0%,transparent 70%);mask-image:radial-gradient(120vmax 70vmax at 50% -10%,#000 0%,transparent 70%);opacity:.55}
+.wrap{gap:14px;max-width:900px}
+
+/* barra in alto */
+.appbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{display:grid;grid-template-columns:repeat(3,4px);align-items:end;gap:3px;height:18px}
+.brand-mark i{display:block;width:4px;border-radius:2px;background:var(--accent)}
+.brand-mark i:nth-child(1){height:8px;opacity:.55}.brand-mark i:nth-child(2){height:18px}.brand-mark i:nth-child(3){height:12px;background:var(--accent-2)}
+.brand-name{font:600 16px var(--display);letter-spacing:-.01em}
+.mainnav{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--raise);border:1px solid var(--line)}
+.mtab{display:inline-flex;align-items:center;gap:7px;border:0;background:none;color:var(--muted);font:600 13.5px var(--body);padding:7px 14px;border-radius:9px;cursor:pointer;transition:background .2s,color .2s}
+.mtab svg{width:16px;height:16px}
+.mtab:hover{color:var(--ink)}
+.mtab[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.04),0 4px 14px -8px rgba(0,0,0,.5),inset 0 0 0 1px var(--line)}
+.mtab[aria-selected="true"] svg{color:var(--accent)}
+@media (max-width:420px){.mtab{padding:7px 10px}.brand-name{font-size:15px}}
+
+/* schede del registro: sottolineate, non pillole */
+.tabs{top:calc(env(safe-area-inset-top,0px) + 62px);border-radius:14px;padding:0 6px;gap:0;background:color-mix(in srgb,var(--paper) 86%,transparent)}
+.tab{border-radius:0;padding:12px 14px 11px;font:600 13px var(--body);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-selected="true"]{background:none;color:var(--ink);border-bottom-color:var(--accent)}
+.tab[aria-selected="true"] svg{color:var(--accent)}
+@media (max-width:480px){.tabs{border-radius:14px;padding:0 2px}.tab{border-radius:0;padding:9px 4px 8px;font-size:11px}}
+
+/* testata */
+.hero{border-radius:var(--r);padding:22px;box-shadow:none}
+.hero::before{opacity:.7}
+.hero::after{opacity:.25}
+.eyebrow,.kick,.stat .k,.per-n,.gauge .lab{font-family:var(--mono);font-weight:600;letter-spacing:.08em}
+.kick{color:var(--accent-2)}
+.today .hi{font:600 18px var(--display);color:var(--ink)}
+.gauge{filter:none}
+.gauge .val{font:600 44px var(--display);letter-spacing:-.03em}
+.stat{border-radius:14px;background:var(--raise)}
+.stat .v{font:600 19px/1.2 var(--display);letter-spacing:-.01em}
+.per-v{font:600 19px var(--display);letter-spacing:-.02em}
+.per.on{color:var(--accent-2)}
+
+/* superfici */
+.card{border-radius:var(--r);box-shadow:none}
+.sec{font:600 21px/1.2 var(--display);letter-spacing:-.015em}
+.subj{border-radius:16px;background:var(--paper);box-shadow:none}
+.subj::after{opacity:.45}
+.subj:hover{box-shadow:0 14px 30px -24px color-mix(in srgb,var(--sc) 70%,transparent)}
+.subj::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--sc);opacity:.85}
+.mono{border-radius:11px;font:600 12px var(--mono);letter-spacing:0}
+.avg{font:600 30px var(--display);letter-spacing:-.03em}
+.chip{font:600 11.5px var(--mono);padding:2px 7px;border-radius:6px}
+.prev,.g-line .gd{font-family:var(--mono);font-size:11px}
+.ax{font-family:var(--mono)}
+.foot .sig{font:600 15px var(--display);color:var(--muted)}
+
+/* sezione Appunti: niente testata, niente schede del registro, niente piè di pagina */
+body.in-appunti .tabs,body.in-appunti .foot,body.in-appunti #status{display:none!important}
+body.focus .appbar{display:none!important}
+.nb-backup{display:flex;gap:4px;margin-left:auto}
+.dh-sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.linkbtn{border:1px solid var(--line);background:var(--raise);color:var(--muted);font:600 12px var(--body);padding:5px 10px;border-radius:8px;cursor:pointer}
+.linkbtn:hover{color:var(--ink)}
+@media (prefers-reduced-motion: reduce){.mtab,.tab,.subj{transition:none}}
 </style>
 </head>
 <body>
@@ -389,6 +473,14 @@ body.focus #p-appunti{scroll-margin-top:0}
   </form>
 </div>
 <div class="wrap">
+  <header class="appbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name" id="brandName">Registro</span></div>
+    <nav class="mainnav" role="tablist" aria-label="Sezioni">
+      <button class="mtab" type="button" role="tab" data-main="registro" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>Registro</span></button>
+      <button class="mtab" type="button" role="tab" data-main="appunti" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l5 5L8 21H3v-5z"/><path d="M13 6l5 5"/></svg><span>Appunti</span></button>
+    </nav>
+  </header>
+
   <header class="hero rise">
     <div class="hero-top">
       <div>
@@ -415,12 +507,11 @@ body.focus #p-appunti{scroll-margin-top:0}
     </div>
   </header>
 
-  <nav class="tabs" role="tablist">
+  <nav class="tabs" role="tablist" aria-label="Registro">
     <button class="tab" role="tab" data-tab="voti" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>Voti</span></button>
     <button class="tab" role="tab" data-tab="agenda" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Agenda</span></button>
     <button class="tab" role="tab" data-tab="lezioni" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><span>Lezioni</span></button>
     <button class="tab" role="tab" data-tab="presenze" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span>Assenze</span></button>
-    <button class="tab" role="tab" data-tab="appunti" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l5 5L8 21H3v-5z"/><path d="M13 6l5 5"/></svg><span>Appunti</span></button>
   </nav>
 
   <p class="status" id="status">Caricamento dei dati…</p>
@@ -495,7 +586,7 @@ body.focus #p-appunti{scroll-margin-top:0}
   <section class="panel" id="p-appunti" hidden>
     <div id="nbHome" class="panel">
       <div class="card">
-        <div class="dh-sec"><h3>Inizia un nuovo documento</h3></div>
+        <div class="dh-sec"><h3>Inizia un nuovo documento</h3><span class="nb-backup"><button class="linkbtn" type="button" id="expBtn2">Salva copia</button><button class="linkbtn" type="button" id="impBtn2">Carica copia</button></span></div>
         <div class="tpl-row" id="tplRow"></div>
       </div>
       <div class="card" id="pickerBox" hidden>
@@ -577,7 +668,7 @@ body.focus #p-appunti{scroll-margin-top:0}
     </div>
   </section>
 
-  <footer class="foot"><span class="sig">Robert · 4AI</span><span id="aggiornato">Dati da ClasseViva</span> · scrivi «aggiorna» a Claude per le novità
+  <footer class="foot"><span class="sig">Robert · 4AI</span><span id="aggiornato">Dati da ClasseViva</span>
     <div class="tools">
       <button class="btn ghost" id="expBtn" type="button">Salva copia degli appunti</button>
       <button class="btn ghost" id="impBtn" type="button">Carica copia degli appunti</button>
@@ -700,12 +791,21 @@ let shownMedia=0;
 function countTo(target){const el0=$("mediaGen"),from=shownMedia,t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?0:1100;
   (function step(t){const k=D?Math.min(1,(t-t0)/D):1,e=1-Math.pow(1-k,3),v=from+(target-from)*e;el0.textContent=fmt(v);if(k<1)requestAnimationFrame(step);else shownMedia=target;})(t0);}
 
-// tab
-document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));
-  ["voti","agenda","lezioni","presenze","appunti"].forEach(n=>$("p-"+n).hidden=(n!==t.dataset.tab));document.body.classList.toggle("in-appunti",t.dataset.tab==="appunti");setWinTitle();window.scrollTo(0,0);
-  if(t.dataset.tab!=="appunti")flush();
-}));
+// ---------- navigazione: sezione principale (Registro / Appunti) + schede del registro ----------
+const SUBS=["voti","agenda","lezioni","presenze"];
+const nav={main:"registro",sub:"voti"};
+function go(main,sub){
+  if(sub)nav.sub=sub;nav.main=main;const inA=main==="appunti";
+  document.querySelectorAll(".mtab").forEach(b=>b.setAttribute("aria-selected",b.dataset.main===main));
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",!inA&&t.dataset.tab===nav.sub));
+  SUBS.forEach(n=>$("p-"+n).hidden=inA||n!==nav.sub);$("p-appunti").hidden=!inA;
+  document.body.classList.toggle("in-appunti",inA);$("brandName").textContent=inA?"Appunti":"Registro";
+  setWinTitle();window.scrollTo(0,0);if(!inA)flush();
+}
+document.querySelectorAll(".mtab").forEach(b=>b.addEventListener("click",()=>go(b.dataset.main)));
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>go("registro",t.dataset.tab)));
+$("expBtn2").addEventListener("click",()=>$("expBtn").click());
+$("impBtn2").addEventListener("click",()=>$("impBtn").click());
 ["vData","aData","lData"].forEach(i=>$(i).value=today());
 
 function allSubjects(){const s=new Set(BASE);[...state.voti,...state.agenda,...lezItems(),...state.appunti].forEach(x=>x.materia&&s.add(x.materia));return[...s];}
@@ -943,7 +1043,7 @@ function newNote(m){
 }
 function placeCaretEnd(){const f=body.querySelector("ul li, ol li, td, p");const r=document.createRange();r.selectNodeContents(f||body);r.collapse(!!f);const s=getSelection();s.removeAllRanges();s.addRange(r);}
 const TAB_TITLES={voti:"Voti",agenda:"Agenda",lezioni:"Lezioni",presenze:"Assenze",appunti:"Appunti"};
-function setWinTitle(){const t=document.querySelector(".tab[aria-selected=true]")?.dataset.tab||"voti";
+function setWinTitle(){const t=document.body.classList.contains("in-appunti")?"appunti":(document.querySelector(".tab[aria-selected=true]")?.dataset.tab||"voti");
   document.title=document.body.classList.contains("focus")?($("nTitle").value.trim()||"Documento senza titolo"):TAB_TITLES[t];}
 function showEditor(on){if(!on&&typeof setQuiz==="function"&&$("nBody").classList.contains("quiz"))setQuiz(false);$("nbHome").hidden=on;$("nbEdit").hidden=!on;closePop();document.body.classList.toggle("focus",on);if(on)window.scrollTo(0,0);else $("p-appunti").scrollIntoView({block:"start"});setWinTitle();}
 function openNote(id){
